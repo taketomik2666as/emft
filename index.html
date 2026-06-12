@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EMfT">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" id="ati" href="">
+<title>EMfT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f5f4f1;--bg3:#e8e6e0;
+  --text:#1a1a18;--text2:#6b6a65;--text3:#a09e98;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
+  --radius:14px;--radius-sm:10px;
+  --q1c:#c0392b;--q1b:#fdf0ef;
+  --q2c:#b35c00;--q2b:#fef3e8;
+  --q3c:#1e8a4a;--q3b:#eaf6ef;
+  --q4c:#1a6fa8;--q4b:#e8f2fb;
+  --done:#888780;
+  --st:env(safe-area-inset-top,0px);
+  --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px);
+  --sr:env(safe-area-inset-right,0px);
+  --tab-h:54px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1b19;--bg2:#252420;--bg3:#302f2b;
+    --text:#f0ede6;--text2:#908e87;--text3:#58564f;
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+    --q1b:#2b1918;--q2b:#2c1f10;--q3b:#172317;--q4b:#162030;--done:#5a5855;
+  }
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,'Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+body{display:flex;flex-direction:column}
+
+/* ── Header ── */
+header{padding:0 16px 10px;padding-top:calc(14px + var(--st));padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr));display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border);background:var(--bg);flex-shrink:0;gap:8px}
+header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
+.icon-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;cursor:pointer;color:var(--text2);-webkit-tap-highlight-color:transparent}
+.icon-btn:active{opacity:0.6}
+.add-btn{display:flex;align-items:center;gap:6px;padding:9px 18px;background:var(--text);color:var(--bg);border:none;border-radius:22px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:44px}
+.add-btn:active{opacity:0.75;transform:scale(0.96)}
+.clear-done-btn{display:flex;align-items:center;gap:5px;padding:8px 14px;background:var(--bg2);color:var(--text2);border:0.5px solid var(--border2);border-radius:22px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;min-height:44px}
+.clear-done-btn:active{opacity:0.7}
+
+/* ── Install banner ── */
+.install-banner{padding:10px 16px;background:var(--q4b);border-bottom:0.5px solid var(--border);display:flex;align-items:flex-start;gap:10px;flex-shrink:0}
+.install-banner.hidden{display:none}
+.install-banner-text{flex:1;font-size:12px;color:var(--q4c);line-height:1.55}
+.install-banner-close{background:none;border:none;color:var(--q4c);font-size:20px;cursor:pointer;line-height:1;padding:0;opacity:0.55;min-width:28px;min-height:28px;display:flex;align-items:center;justify-content:center}
+
+
+/* ── Pages ── */
+.page{flex:1;overflow:hidden;display:none;flex-direction:column;min-height:0}
+.page.active{display:flex}
+
+/* ── Matrix ── */
+.matrix{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:var(--border);overflow:hidden;min-height:0}
+.quadrant{background:var(--bg);padding:10px 10px 6px;overflow:hidden;display:flex;flex-direction:column;gap:6px;transition:background .15s}
+.quadrant.drag-over{background:var(--bg3)}
+.q-head{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.q-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.q1 .q-badge{background:var(--q1b);color:var(--q1c)}
+.q2 .q-badge{background:var(--q2b);color:var(--q2c)}
+.q3 .q-badge{background:var(--q3b);color:var(--q3c)}
+.q4 .q-badge{background:var(--q4b);color:var(--q4c)}
+.q-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.q1 .q-dot{background:var(--q1c)}.q2 .q-dot{background:var(--q2c)}.q3 .q-dot{background:var(--q3c)}.q4 .q-dot{background:var(--q4c)}
+.q-count{font-size:10px;color:var(--text3);margin-left:auto}
+.expand-btn{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;border:none;background:none;color:var(--text3);cursor:pointer;flex-shrink:0}
+.expand-btn:active{background:var(--bg3)}
+.task-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
+
+/* ── Task card ── */
+.task{display:flex;align-items:flex-start;gap:5px;padding:4px 6px;border-radius:7px;border:0.5px solid var(--border);background:var(--bg2);user-select:none}
+.task.overdue:not(.done){border-color:rgba(192,57,43,0.35)}
+.task.done{opacity:0.55}
+.task.dragging{opacity:0.25;border-style:dashed}
+.drag-handle{display:flex;align-items:center;justify-content:center;min-width:14px;min-height:24px;cursor:grab;color:var(--text3);flex-shrink:0;touch-action:none;padding:0}
+.drag-handle:active{cursor:grabbing}
+.chk{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-width:15px}
+.task.done .chk{background:var(--done);border-color:var(--done)}
+.chk svg{display:none}.task.done .chk svg{display:block}
+.task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.task-text{font-size:11.5px;line-height:1.35;color:var(--text);word-break:break-word}
+.task.done .task-text{text-decoration:line-through;color:var(--text3)}
+.task-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:0px}
+.task-due{font-size:9.5px;color:var(--text3)}
+.task-due.near{color:var(--q2c)}.task-due.over{color:var(--q1c);font-weight:600}
+.task.done .task-due{text-decoration:line-through;opacity:0.5}
+.tag-chip{font-size:9px;padding:1px 5px;border-radius:8px;background:var(--bg3);color:var(--text2);white-space:nowrap}
+.task-actions{display:flex;flex-direction:column;gap:1px;flex-shrink:0}
+.task-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;background:none;color:var(--text3);cursor:pointer;opacity:0}
+.task:hover .task-btn{opacity:1}
+@media(pointer:coarse){.task-btn{opacity:0.45}}
+.task-btn:active{background:var(--bg3);opacity:1}
+.empty{font-size:11px;color:var(--text3);text-align:center;padding:14px 0}
+
+/* ── List tab ── */
+.list-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.sort-label{font-size:12px;color:var(--text3);white-space:nowrap}
+.sort-select{flex:1;padding:7px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);color:var(--text);outline:none;-webkit-appearance:none;appearance:none;min-height:36px}
+.list-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.list-section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.3px;padding:8px 2px 4px}
+.list-task{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border);background:var(--bg2)}
+.list-task.done{opacity:0.55}
+.list-task.overdue:not(.done){border-color:rgba(192,57,43,0.35)}
+.list-task .chk{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-width:20px}
+.list-task.done .chk{background:var(--done);border-color:var(--done)}
+.list-task .chk svg{display:none}.list-task.done .chk svg{display:block}
+.list-task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.list-task-title{font-size:14px;line-height:1.4;color:var(--text)}
+.list-task.done .list-task-title{text-decoration:line-through;color:var(--text3)}
+.list-task-sub{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.list-quad-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.lq1{background:var(--q1b);color:var(--q1c)}.lq2{background:var(--q2b);color:var(--q2c)}.lq3{background:var(--q3b);color:var(--q3c)}.lq4{background:var(--q4b);color:var(--q4c)}
+.list-due{font-size:11px;color:var(--text3)}
+.list-due.near{color:var(--q2c)}.list-due.over{color:var(--q1c);font-weight:600}
+.list-task.done .list-due{text-decoration:line-through;opacity:0.5}
+.list-tag{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--bg3);color:var(--text2)}
+.list-task-btn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:none;background:none;color:var(--text3);cursor:pointer;opacity:0.4;flex-shrink:0}
+.list-task-btn:active{background:var(--bg3);opacity:1}
+
+/* ── Ghost ── */
+#drag-ghost{position:fixed;pointer-events:none;z-index:999;opacity:0.9;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 20px rgba(0,0,0,0.2);display:none}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:calc(calc(var(--tab-h) + 16px) + var(--sb));left:50%;transform:translateX(-50%) translateY(16px);background:#1a1a18cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:13px;padding:10px 18px;border-radius:22px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:500;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .undo-btn{margin-left:12px;color:#7ec8f0;font-weight:600;cursor:pointer;pointer-events:all}
+
+/* ── Bottom tab nav ── */
+.bottom-nav{height:calc(var(--tab-h) + var(--sb));padding-bottom:var(--sb);display:flex;background:var(--bg);border-top:0.5px solid var(--border);flex-shrink:0}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--text3);font-size:10px;font-weight:500;min-height:44px}
+.nav-btn.active{color:var(--text)}
+.nav-btn svg{transition:transform .15s}
+.nav-btn.active svg{transform:scale(1.1)}
+.nav-btn:active{opacity:0.6}
+
+/* ── Expanded panel ── */
+.exp-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:flex-end;justify-content:center}
+.exp-overlay.open{display:flex}
+@media(min-width:600px){.exp-overlay{align-items:center;padding:16px}}
+.exp-panel{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){.exp-panel{border-radius:var(--radius);max-height:85vh}}
+.exp-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0}
+.exp-header{padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.exp-header .q-badge{font-size:13px;padding:5px 13px}
+.exp-count{font-size:12px;color:var(--text3);margin-left:4px}
+.exp-close{margin-left:auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:none;background:var(--bg2);color:var(--text2);cursor:pointer}
+.exp-close:active{opacity:0.6}
+.exp-body{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.exp-task{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border);background:var(--bg2)}
+.exp-task.done{opacity:0.55}.exp-task.overdue:not(.done){border-color:rgba(192,57,43,0.35)}
+.exp-task .chk{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-width:20px}
+.exp-task.done .chk{background:var(--done);border-color:var(--done)}
+.exp-task .chk svg{display:none}.exp-task.done .chk svg{display:block}
+.exp-task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.exp-task .task-text{font-size:14px;line-height:1.45;color:var(--text);word-break:break-word}
+.exp-task.done .task-text{text-decoration:line-through;color:var(--text3)}
+.exp-task-meta{display:flex;flex-wrap:wrap;gap:4px}
+.exp-task .task-due{font-size:11px;color:var(--text3)}
+.exp-task .task-due.near{color:var(--q2c)}.exp-task .task-due.over{color:var(--q1c);font-weight:600}
+.exp-task.done .task-due{text-decoration:line-through;opacity:0.5}
+.exp-task .task-actions{display:flex;gap:3px;flex-shrink:0}
+.exp-task .task-btn{width:32px;height:32px;opacity:0.4}
+.exp-task:hover .task-btn{opacity:1}
+@media(pointer:coarse){.exp-task .task-btn{opacity:0.45}}
+.exp-task .task-btn:active{background:var(--bg3);opacity:1}
+.exp-add{padding:10px;border-top:0.5px solid var(--border);flex-shrink:0}
+.exp-add-btn{width:100%;padding:12px;background:var(--bg2);border:0.5px dashed var(--border2);border-radius:var(--radius-sm);font-size:14px;color:var(--text2);cursor:pointer;min-height:44px}
+.exp-add-btn:active{background:var(--bg3)}
+
+/* ── Detail sheet ── */
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center}
+.detail-overlay.open{display:flex}
+@media(min-width:600px){.detail-overlay{align-items:center;padding:16px}}
+.detail-panel{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){.detail-panel{border-radius:var(--radius);max-height:85vh}}
+.detail-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0;flex-shrink:0}
+.detail-header{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.detail-header h2{font-size:16px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-close{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:none;background:var(--bg2);color:var(--text2);cursor:pointer}
+.detail-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.detail-row{display:flex;flex-direction:column;gap:5px}
+.detail-row label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.3px}
+.detail-value{font-size:14px;color:var(--text);line-height:1.5}
+.detail-value.empty-val{color:var(--text3);font-style:italic}
+.detail-note{font-size:14px;color:var(--text);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.detail-footer{padding:12px 16px;padding-bottom:calc(12px + var(--sb));border-top:0.5px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.detail-edit-btn{flex:1;padding:13px;background:var(--text);color:var(--bg);border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;min-height:50px}
+.detail-edit-btn:active{opacity:0.75}
+
+/* ── Add/edit modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+@media(min-width:600px){.overlay{align-items:center}}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;padding:8px 18px calc(18px + var(--sb));width:100%;max-width:520px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:600px){.sheet{border-radius:var(--radius);padding:22px;max-height:85vh}}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 14px}
+@media(min-width:600px){.sheet-handle{display:none}}
+.sheet h2{font-size:17px;font-weight:600;margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{font-size:11px;color:var(--text2);display:block;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px}
+.field input,.field select,.field textarea{width:100%;padding:12px 13px;font-size:16px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);color:var(--text);outline:none;-webkit-appearance:none;appearance:none;font-family:inherit}
+.field textarea{resize:none;min-height:90px;line-height:1.5}
+.field input[type="date"]{color-scheme:light dark}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--text2)}
+/* tag input area */
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);min-height:44px;align-items:center;cursor:text}
+.tag-input-wrap:focus-within{border-color:var(--text2)}
+.tag-pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 10px;border-radius:16px;background:var(--bg3);color:var(--text);white-space:nowrap}
+.tag-pill-del{background:none;border:none;color:var(--text2);font-size:16px;line-height:1;cursor:pointer;padding:0 1px;display:flex;align-items:center}
+.tag-text-input{border:none;background:none;outline:none;font-size:15px;color:var(--text);min-width:80px;flex:1;padding:2px 0}
+.sheet-actions{display:flex;gap:10px;margin-top:16px}
+.btn-cancel{flex:1;padding:14px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:16px;cursor:pointer;color:var(--text2);min-height:50px}
+.btn-cancel:active{opacity:0.7}
+.btn-submit{flex:2;padding:14px;background:var(--text);color:var(--bg);border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:600;cursor:pointer;min-height:50px}
+.btn-submit:active{opacity:0.75;transform:scale(0.98)}
+
+/* ── Delete confirm ── */
+.del-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:400;align-items:center;justify-content:center;padding:20px}
+.del-overlay.open{display:flex}
+.del-sheet{background:var(--bg);border-radius:var(--radius);padding:24px 20px 20px;width:100%;max-width:320px;text-align:center}
+.del-icon{font-size:32px;margin-bottom:10px}
+.del-sheet h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.del-sheet p{font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6}
+.del-preview{font-size:13px;background:var(--bg2);border:0.5px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:18px;color:var(--text);text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.del-actions{display:flex;gap:10px}
+.btn-keep{flex:1;padding:14px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;cursor:pointer;color:var(--text2);min-height:50px}
+.btn-del-confirm{flex:1;padding:14px;background:#c0392b;color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;min-height:50px}
+.btn-del-confirm:active{opacity:0.8}.btn-keep:active{opacity:0.7}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>EMfT</h1>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="icon-btn" onclick="askClearDone()" title="完了済みを削除" id="clear-done-btn" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M6 4V3h4v1M5 4v8h6V4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 7l2 2 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="add-btn" onclick="openAddModal()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      追加
+    </button>
+  </div>
+</header>
+
+<div class="install-banner hidden" id="install-banner">
+  <span class="install-banner-text">📱 ホーム画面に追加してアプリとして使えます：Safariの共有ボタン（□↑）→「ホーム画面に追加」</span>
+  <button class="install-banner-close" onclick="dismissInstall()">×</button>
+</div>
+
+
+<!-- マトリクスページ -->
+<div class="page active" id="page-matrix">
+  <div class="matrix">
+    <div class="quadrant q4" data-quad="q4">
+      <div class="q-head"><div class="q-badge"><span class="q-dot"></span>重要</div><span class="q-count" id="count-q4"></span><button class="expand-btn" onclick="openExpanded('q4')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="task-scroll" id="list-q4"></div>
+    </div>
+    <div class="quadrant q1" data-quad="q1">
+      <div class="q-head"><div class="q-badge"><span class="q-dot"></span>重要緊急</div><span class="q-count" id="count-q1"></span><button class="expand-btn" onclick="openExpanded('q1')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="task-scroll" id="list-q1"></div>
+    </div>
+    <div class="quadrant q3" data-quad="q3">
+      <div class="q-head"><div class="q-badge"><span class="q-dot"></span>後で</div><span class="q-count" id="count-q3"></span><button class="expand-btn" onclick="openExpanded('q3')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="task-scroll" id="list-q3"></div>
+    </div>
+    <div class="quadrant q2" data-quad="q2">
+      <div class="q-head"><div class="q-badge"><span class="q-dot"></span>緊急</div><span class="q-count" id="count-q2"></span><button class="expand-btn" onclick="openExpanded('q2')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="task-scroll" id="list-q2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- タスク一覧ページ -->
+<div class="page" id="page-list">
+  <div class="list-toolbar">
+    <span class="sort-label">並び順</span>
+    <select class="sort-select" id="sort-select" onchange="renderList()">
+      <option value="added">追加順</option>
+      <option value="due">期限が近い順</option>
+      <option value="tag">ジャンル別</option>
+    </select>
+  </div>
+  <div class="list-scroll" id="list-all"></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-matrix" onclick="switchTab('matrix')">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="1" y="1" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="1" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="11" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+    マトリクス
+  </button>
+  <button class="nav-btn" id="nav-list" onclick="switchTab('list')">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    一覧
+  </button>
+</div>
+
+<div id="drag-ghost"></div>
+<div id="toast"><span id="toast-msg"></span><span class="undo-btn" onclick="undoDelete()">元に戻す</span></div>
+
+<!-- 拡大パネル -->
+<div class="exp-overlay" id="exp-overlay" onclick="closeExpandedBg(event)">
+  <div class="exp-panel">
+    <div class="exp-handle"></div>
+    <div class="exp-header">
+      <div class="q-badge" id="exp-badge"><span class="q-dot" id="exp-dot"></span><span id="exp-title"></span></div>
+      <span class="exp-count" id="exp-count"></span>
+      <button class="exp-close" onclick="closeExpandedDirect()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 1l11 11M12 1L1 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="exp-body" id="exp-body"></div>
+    <div class="exp-add"><button class="exp-add-btn" id="exp-add-btn">＋ タスクを追加</button></div>
+  </div>
+</div>
+
+<!-- 詳細パネル -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetailBg(event)">
+  <div class="detail-panel">
+    <div class="detail-handle"></div>
+    <div class="detail-header">
+      <h2 id="detail-title"></h2>
+      <button class="detail-close" onclick="closeDetailDirect()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 1l11 11M12 1L1 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+    <div class="detail-footer" style="display:flex;gap:8px">
+      <button class="detail-del-btn" id="detail-del-btn" style="flex:1;padding:13px;background:var(--bg2);color:#c0392b;border:0.5px solid rgba(192,57,43,0.3);border-radius:var(--radius-sm);font-size:15px;font-weight:500;cursor:pointer;min-height:50px">削除</button>
+      <button class="detail-edit-btn" id="detail-edit-btn" style="flex:2;padding:13px;background:var(--text);color:var(--bg);border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;min-height:50px">編集する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 追加・編集モーダル -->
+<div class="overlay" id="overlay" onclick="overlayBgClick(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="modal-title">タスクを追加</h2>
+    <input type="hidden" id="edit-id"/>
+    <div class="field">
+      <label>タスク名</label>
+      <input type="text" id="task-input" placeholder="例：報告書を提出する" autocomplete="off" autocorrect="off"/>
+    </div>
+    <div class="field">
+      <label>詳細・メモ（任意）</label>
+      <textarea id="task-detail" placeholder="詳細情報やメモを入力…" rows="3"></textarea>
+    </div>
+    <div class="field">
+      <label>象限</label>
+      <select id="quad-select">
+        <option value="q1">重要緊急（右上）</option>
+        <option value="q2">緊急（右下）</option>
+        <option value="q4">重要（左上）</option>
+        <option value="q3">後で（左下）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>期限（任意）</label>
+      <input type="date" id="due-input"/>
+    </div>
+    <div class="field">
+      <label>ジャンルタグ（任意）</label>
+      <div class="tag-input-wrap" id="tag-wrap" onclick="document.getElementById('tag-text').focus()">
+        <input type="text" id="tag-text" class="tag-text-input" placeholder="タグを入力またはEnter" list="tag-suggestions" autocomplete="off" autocorrect="off"/>
+        <datalist id="tag-suggestions"></datalist>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-submit" id="modal-submit" onclick="submitModal()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 完了一括削除確認 -->
+<div class="del-overlay" id="clear-done-overlay">
+  <div class="del-sheet">
+    <div class="del-icon">✅</div>
+    <h3>完了タスクを削除</h3>
+    <p id="clear-done-msg">完了済みのタスクをすべて削除します。<br>削除後すぐに「元に戻す」で復元できます。</p>
+    <div class="del-actions">
+      <button class="btn-keep" onclick="cancelClearDone()">キャンセル</button>
+      <button class="btn-del-confirm" onclick="confirmClearDone()">削除する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 削除確認 -->
+<div class="del-overlay" id="del-overlay">
+  <div class="del-sheet">
+    <div class="del-icon">🗑</div>
+    <h3>削除しますか？</h3>
+    <p>削除後すぐに「元に戻す」で復元できます。</p>
+    <div class="del-preview" id="del-preview"></div>
+    <div class="del-actions">
+      <button class="btn-keep" onclick="cancelDelete()">キャンセル</button>
+      <button class="btn-del-confirm" onclick="confirmDelete()">削除する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='emft_tasks_v3';
+let tasks=[],pendingDeleteId=null,pendingClearDone=false,lastDeleted=null,toastTimer=null,expandedQuad=null;
+let editTags=[];
+const QNAMES={q1:'重要緊急',q2:'緊急',q3:'後で',q4:'重要'};
+
+(function(){
+  // Service Worker for offline
+  if('serviceWorker' in navigator){
+    const swCode=`
+const CACHE='emft-v1';
+const ASSETS=[location.href];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const rc=res.clone();caches.open(CACHE).then(c=>c.put(e.request,rc));return res;}).catch(()=>caches.match(e.request))));});
+    `;
+    const blob=new Blob([swCode],{type:'application/javascript'});
+    const swUrl=URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(()=>{});
+  }
+  // Generate apple-touch-icon via canvas (white bg, black EMfT)
+  try{
+    const c=document.createElement('canvas');c.width=180;c.height=180;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,180,180);
+    ctx.fillStyle='#1a1a18';ctx.font='bold 62px -apple-system,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('EMfT',90,95);
+    document.getElementById('ati').href=c.toDataURL('image/png');
+  }catch(e){}
+  load();
+  requestNotifPermission();
+  setInterval(checkOverdueNotify,60000);
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const safari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|chrome/i.test(navigator.userAgent);
+  if(ios&&safari&&!window.navigator.standalone&&!localStorage.getItem('emft_install_ok')){
+    document.getElementById('install-banner').classList.remove('hidden');
+  }
+})();
+
+function dismissInstall(){document.getElementById('install-banner').classList.add('hidden');localStorage.setItem('emft_install_ok','1');}
+
+// ── Tab ──
+function switchTab(t){
+  ['matrix','list'].forEach(x=>{
+    document.getElementById('page-'+x).classList.toggle('active',x===t);
+    document.getElementById('nav-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='list') renderList();
+}
+
+// ── Storage ──
+function load(){try{const d=localStorage.getItem(KEY);if(d)tasks=JSON.parse(d);}catch(e){}render();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks));}catch(e){}}
+
+// ── Notif ──
+function requestNotifPermission(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}
+function checkOverdueNotify(){
+  if(!('Notification'in window)||Notification.permission!=='granted')return;
+  const today=new Date();today.setHours(0,0,0,0);
+  tasks.filter(t=>!t.done&&t.due).forEach(t=>{
+    const diff=Math.floor((new Date(t.due+'T00:00:00')-today)/86400000);
+    const nk='emft_n_'+t.id+'_'+t.due;
+    if((diff===0||diff===-1)&&!localStorage.getItem(nk)){
+      new Notification('EMfT: '+(diff===0?'本日期限':'期限超過'),{body:t.text});
+      localStorage.setItem(nk,'1');
+    }
+  });
+}
+
+// ── Due ──
+function dueCls(due,done){if(!due||done)return'';const today=new Date();today.setHours(0,0,0,0);const d=Math.floor((new Date(due+'T00:00:00')-today)/86400000);return d<0?'over':d<=2?'near':'';}
+function dueFmt(due){if(!due)return'';const today=new Date();today.setHours(0,0,0,0);const d=Math.floor((new Date(due+'T00:00:00')-today)/86400000);if(d<0)return Math.abs(d)+'日超過';if(d===0)return'今日まで';if(d===1)return'明日まで';return due+'まで';}
+
+function sorted(q){const qt=tasks.filter(t=>t.quad===q);const ts=n=>parseInt(n)||0;return[...qt.filter(t=>!t.done).sort((a,b)=>ts(a.id)-ts(b.id)),...qt.filter(t=>t.done).sort((a,b)=>ts(a.id)-ts(b.id))];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── Matrix render ──
+function taskHTML(t,exp=false){
+  const dc=dueCls(t.due,t.done),dl=t.due?dueFmt(t.due):'',ov=dc==='over'&&!t.done;
+  const cls=exp?'exp-task':'task';
+  const toggleFn=exp?'expToggle':'toggle';
+  const editFn=exp?'expEdit':'openEditModal';
+  const tags=t.tags&&t.tags.length?t.tags.map(g=>`<span class="tag-chip">${esc(g)}</span>`).join(''):'';
+  return`<div class="${cls}${t.done?' done':''}${ov?' overdue':''}" data-id="${t.id}">
+    ${!exp?`<div class="drag-handle" data-drag="${t.id}"><svg width="10" height="14" viewBox="0 0 10 14" fill="none"><circle cx="3" cy="2.5" r="1.2" fill="currentColor"/><circle cx="7" cy="2.5" r="1.2" fill="currentColor"/><circle cx="3" cy="7" r="1.2" fill="currentColor"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/><circle cx="3" cy="11.5" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></svg></div>`:''}
+    <div class="chk" id="chk-${t.id}" onclick="${toggleFn}('${t.id}')" ${!exp?`data-longpress="${t.id}"`:``}><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 3L8.5 1.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    ${exp?`<div class="exp-task-body"><span class="task-text">${esc(t.text)}</span><div class="exp-task-meta">${dl?`<span class="task-due ${dc}">${dl}</span>`:''}${tags}</div></div>`
+         :`<div class="task-body" onclick="openDetail('${t.id}')" style="cursor:pointer"><span class="task-text">${esc(t.text)}</span><div class="task-meta">${dl?`<span class="task-due ${dc}">${dl}</span>`:''}${tags}</div></div>`}
+    <div class="task-actions">
+      <button class="task-btn" onclick="askDelete('${t.id}')" aria-label="削除"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 3.5h9M6 3.5v-1h2v1M5.5 3.5v7M8.5 3.5v7M3.5 3.5l.5 8h6l.5-8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  // Show clear-done button only when done tasks exist
+  const hasDone=tasks.some(t=>t.done);
+  const btn=document.getElementById('clear-done-btn');
+  if(btn) btn.style.display=hasDone?'flex':'none';
+  ['q1','q2','q3','q4'].forEach(q=>{
+    const list=document.getElementById('list-'+q),cnt=document.getElementById('count-'+q);
+    const qt=sorted(q);
+    cnt.textContent=qt.length?(qt.filter(t=>!t.done).length+'/'+qt.length):'';
+    list.innerHTML=qt.length?qt.map(t=>taskHTML(t)).join(''):'<div class="empty">タスクなし</div>';
+  });
+  if(expandedQuad)renderExpanded();
+  initDrag();
+  initLongPress();
+  updateClearBtn();
+}
+
+// ── List tab render ──
+function renderList(){
+  const sort=document.getElementById('sort-select').value;
+  const container=document.getElementById('list-all');
+  let sorted_tasks=[...tasks];
+  if(sort==='added'){
+    sorted_tasks.sort((a,b)=>(parseInt(a.id)||0)-(parseInt(b.id)||0));
+    container.innerHTML=sorted_tasks.length?sorted_tasks.map(t=>listTaskHTML(t)).join(''):'<div class="empty" style="padding:32px 0">タスクなし</div>';
+  } else if(sort==='due'){
+    const withDue=sorted_tasks.filter(t=>t.due&&!t.done).sort((a,b)=>a.due.localeCompare(b.due));
+    const noDue=sorted_tasks.filter(t=>(!t.due||t.done)).sort((a,b)=>(parseInt(a.id)||0)-(parseInt(b.id)||0));
+    container.innerHTML=[...withDue,...noDue].length?[...withDue,...noDue].map(t=>listTaskHTML(t)).join(''):'<div class="empty" style="padding:32px 0">タスクなし</div>';
+  } else if(sort==='tag'){
+    const tagMap={};
+    sorted_tasks.forEach(t=>{
+      const tgs=(t.tags&&t.tags.length)?t.tags:['タグなし'];
+      tgs.forEach(g=>{if(!tagMap[g])tagMap[g]=[];tagMap[g].push(t);});
+    });
+    const keys=Object.keys(tagMap).sort((a,b)=>a==='タグなし'?1:b==='タグなし'?-1:a.localeCompare(b,'ja'));
+    if(!keys.length){container.innerHTML='<div class="empty" style="padding:32px 0">タスクなし</div>';return;}
+    container.innerHTML=keys.map(k=>`<div class="list-section-title">${esc(k)}</div>${tagMap[k].map(t=>listTaskHTML(t)).join('')}`).join('');
+  }
+}
+
+function listTaskHTML(t){
+  const dc=dueCls(t.due,t.done),dl=t.due?dueFmt(t.due):'',ov=dc==='over'&&!t.done;
+  const tags=t.tags&&t.tags.length?t.tags.map(g=>`<span class="list-tag">${esc(g)}</span>`).join(''):'';
+  return`<div class="list-task${t.done?' done':''}${ov?' overdue':''}" data-id="${t.id}">
+    <div class="chk" onclick="toggle('${t.id}');renderList()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 3L8.5 1.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="list-task-body">
+      <span class="list-task-title">${esc(t.text)}</span>
+      <div class="list-task-sub">
+        <span class="list-quad-badge l${t.quad}">${QNAMES[t.quad]}</span>
+        ${dl?`<span class="list-due ${dc}">${dl}</span>`:''}
+        ${tags}
+      </div>
+    </div>
+    <button class="list-task-btn" onclick="openDetail('${t.id}')" aria-label="詳細"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.5v3.5M8 5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>`;
+}
+
+// ── Detail ──
+function openDetail(id){
+  const t=tasks.find(t=>t.id===id);if(!t)return;
+  document.getElementById('detail-title').textContent=t.text;
+  const dc=dueCls(t.due,t.done),dl=t.due?dueFmt(t.due):'';
+  const tags=t.tags&&t.tags.length?t.tags.map(g=>`<span class="tag-chip" style="font-size:12px;padding:3px 9px">${esc(g)}</span>`).join(' '):'';
+  document.getElementById('detail-body').innerHTML=`
+    <div class="detail-row"><label>象限</label><span class="detail-value">${QNAMES[t.quad]}</span></div>
+    <div class="detail-row"><label>期限</label><span class="detail-value${!dl?' empty-val':''} ${dc}">${dl||'設定なし'}</span></div>
+    ${tags?`<div class="detail-row"><label>タグ</label><div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:2px">${tags}</div></div>`:''}
+    <div class="detail-row"><label>詳細・メモ</label><div class="detail-note${!t.detail?' empty-val':''}">${t.detail?esc(t.detail):'メモなし'}</div></div>
+    <div class="detail-row"><label>状態</label><span class="detail-value">${t.done?'✅ 完了':'⬜ 未完了'}</span></div>
+  `;
+  document.getElementById('detail-edit-btn').onclick=()=>{closeDetailDirect();openEditModal(id);};
+  document.getElementById('detail-del-btn').onclick=()=>{closeDetailDirect();askDelete(id);};
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetailBg(e){if(e.target===document.getElementById('detail-overlay'))closeDetailDirect();}
+function closeDetailDirect(){document.getElementById('detail-overlay').classList.remove('open');}
+
+// ── Expanded ──
+const QLABELS={q1:{name:'重要緊急',cls:'q1'},q2:{name:'緊急',cls:'q2'},q3:{name:'後で',cls:'q3'},q4:{name:'重要',cls:'q4'}};
+function openExpanded(q){
+  expandedQuad=q;const info=QLABELS[q];
+  document.getElementById('exp-badge').className='q-badge '+info.cls;
+  document.getElementById('exp-title').textContent=info.name;
+  document.getElementById('exp-add-btn').onclick=()=>{closeExpandedDirect();openAddModal(q);};
+  renderExpanded();
+  document.getElementById('exp-overlay').classList.add('open');
+}
+function renderExpanded(){
+  if(!expandedQuad)return;
+  const qt=sorted(expandedQuad);
+  document.getElementById('exp-count').textContent=qt.length?qt.filter(t=>!t.done).length+'件未完了':'';
+  document.getElementById('exp-body').innerHTML=qt.length?qt.map(t=>taskHTML(t,true)).join(''):'<div class="empty" style="padding:28px 0">タスクなし</div>';
+}
+function closeExpandedBg(e){if(e.target===document.getElementById('exp-overlay'))closeExpandedDirect();}
+function closeExpandedDirect(){expandedQuad=null;document.getElementById('exp-overlay').classList.remove('open');}
+function expToggle(id){toggle(id);}
+function expEdit(id){closeExpandedDirect();openEditModal(id);}
+
+// ── Delete ──
+function askDelete(id){const t=tasks.find(t=>t.id===id);if(!t)return;pendingDeleteId=id;document.getElementById('del-preview').textContent=t.text;document.getElementById('del-overlay').classList.add('open');}
+function cancelDelete(){pendingDeleteId=null;pendingClearDone=false;document.getElementById('del-overlay').classList.remove('open');}
+function confirmDelete(){
+  document.getElementById('del-overlay').classList.remove('open');
+  if(pendingClearDone){
+    pendingClearDone=false;
+    const n=tasks.filter(t=>t.done).length;
+    tasks=tasks.filter(t=>!t.done);
+    save();render();renderList();
+    showToast(n+'件の完了タスクを削除しました');
+    return;
+  }
+  if(!pendingDeleteId)return;
+  const id=pendingDeleteId;pendingDeleteId=null;
+  lastDeleted=tasks.find(t=>t.id===id);
+  tasks=tasks.filter(t=>t.id!==id);
+  save();render();renderList();
+  showToast('削除しました');
+}
+function undoDelete(){if(!lastDeleted)return;tasks.push(lastDeleted);lastDeleted=null;hideToast();save();render();renderList();}
+function showToast(msg){clearTimeout(toastTimer);document.getElementById('toast-msg').textContent=msg;document.getElementById('toast').classList.add('show');toastTimer=setTimeout(hideToast,4500);}
+function hideToast(){document.getElementById('toast').classList.remove('show');}
+
+// ── Tag input ──
+function renderTagPills(){
+  const wrap=document.getElementById('tag-wrap');
+  const input=document.getElementById('tag-text');
+  wrap.querySelectorAll('.tag-pill').forEach(el=>el.remove());
+  editTags.forEach((g,i)=>{
+    const pill=document.createElement('span');pill.className='tag-pill';
+    pill.innerHTML=`${esc(g)}<button class="tag-pill-del" onclick="removeTag(${i})">×</button>`;
+    wrap.insertBefore(pill,input);
+  });
+  // Update datalist with all known tags
+  const allTags=[...new Set(tasks.flatMap(t=>t.tags||[]))].filter(g=>!editTags.includes(g));
+  const dl=document.getElementById('tag-suggestions');
+  dl.innerHTML=allTags.map(g=>`<option value="${esc(g)}">`).join('');
+}
+function removeTag(i){editTags.splice(i,1);renderTagPills();}
+function addTagFromInput(){
+  const input=document.getElementById('tag-text');
+  const val=input.value.trim();
+  if(val&&!editTags.includes(val)){editTags.push(val);renderTagPills();}
+  input.value='';
+}
+document.getElementById('tag-text').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===','||e.key===' '){e.preventDefault();addTagFromInput();}
+  if(e.key==='Backspace'&&e.target.value===''&&editTags.length){editTags.pop();renderTagPills();}
+});
+document.getElementById('tag-text').addEventListener('blur',()=>{if(document.getElementById('tag-text').value.trim())addTagFromInput();});
+
+// ── Modal ──
+function openAddModal(presetQuad){
+  editTags=[];
+  document.getElementById('edit-id').value='';
+  document.getElementById('modal-title').textContent='タスクを追加';
+  document.getElementById('modal-submit').textContent='追加する';
+  document.getElementById('task-input').value='';
+  document.getElementById('task-detail').value='';
+  document.getElementById('quad-select').value=presetQuad||'q1';
+  document.getElementById('due-input').value='';
+  renderTagPills();
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('task-input').focus(),150);
+}
+function openEditModal(id){
+  const t=tasks.find(t=>t.id===id);if(!t)return;
+  editTags=[...(t.tags||[])];
+  document.getElementById('edit-id').value=id;
+  document.getElementById('modal-title').textContent='タスクを編集';
+  document.getElementById('modal-submit').textContent='保存する';
+  document.getElementById('task-input').value=t.text;
+  document.getElementById('task-detail').value=t.detail||'';
+  document.getElementById('quad-select').value=t.quad;
+  document.getElementById('due-input').value=t.due||'';
+  renderTagPills();
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('task-input').focus(),150);
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+function overlayBgClick(e){if(e.target===document.getElementById('overlay'))closeModal();}
+function submitModal(){
+  addTagFromInput();
+  const text=document.getElementById('task-input').value.trim();if(!text)return;
+  const quad=document.getElementById('quad-select').value;
+  const due=document.getElementById('due-input').value||null;
+  const detail=document.getElementById('task-detail').value.trim()||null;
+  const eid=document.getElementById('edit-id').value;
+  if(eid){const t=tasks.find(t=>t.id===eid);if(t){t.text=text;t.quad=quad;t.due=due;t.detail=detail;t.tags=[...editTags];t.updated=Date.now();}}
+  else tasks.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,5),text,quad,done:false,due,detail,tags:[...editTags],updated:Date.now()});
+  closeModal();save();render();renderList();
+}
+
+function toggle(id){
+  const t=tasks.find(t=>t.id===id);if(!t)return;
+  t.done=!t.done;t.updated=Date.now();save();render();
+}
+
+// Long press on checkbox → edit
+function initLongPress(){
+  document.querySelectorAll('[data-longpress]').forEach(el=>{
+    let timer=null;
+    const id=el.dataset.longpress;
+    const start=()=>{timer=setTimeout(()=>{timer=null;openEditModal(id);if(navigator.vibrate)navigator.vibrate(40);},500);};
+    const cancel=()=>{clearTimeout(timer);timer=null;};
+    el.addEventListener('touchstart',start,{passive:true});
+    el.addEventListener('touchend',cancel);
+    el.addEventListener('touchcancel',cancel);
+    el.addEventListener('touchmove',cancel,{passive:true});
+    el.addEventListener('mousedown',start);
+    el.addEventListener('mouseup',cancel);
+    el.addEventListener('mouseleave',cancel);
+  });
+}
+
+// Clear done tasks
+let lastClearedDone=[];
+function askClearDone(){
+  const count=tasks.filter(t=>t.done).length;
+  if(!count){showToast('完了タスクはありません');return;}
+  document.getElementById('clear-done-msg').textContent=`完了済みの ${count} 件を削除します。削除後すぐに「元に戻す」で復元できます。`;
+  document.getElementById('clear-done-overlay').classList.add('open');
+}
+function cancelClearDone(){document.getElementById('clear-done-overlay').classList.remove('open');}
+function confirmClearDone(){
+  document.getElementById('clear-done-overlay').classList.remove('open');
+  lastClearedDone=tasks.filter(t=>t.done);
+  lastDeleted=null;
+  tasks=tasks.filter(t=>!t.done);
+  save();render();renderList();
+  showToast(`${lastClearedDone.length}件削除しました`);
+}
+function undoDelete(){
+  if(lastClearedDone.length){tasks=[...tasks,...lastClearedDone];lastClearedDone=[];hideToast();save();render();renderList();return;}
+  if(lastDeleted){tasks.push(lastDeleted);lastDeleted=null;hideToast();save();render();renderList();}
+}
+
+function updateClearBtn(){
+  const btn=document.getElementById('clear-done-btn');
+  if(btn) btn.style.display=tasks.some(t=>t.done)?'flex':'none';
+}
+
+// ── Drag & Drop ──
+let dragId=null,dragSrc=null,curDrop=null,touchTimer=null,touchDrag=false,tx0=0,ty0=0;
+const ghost=document.getElementById('drag-ghost');
+function initDrag(){
+  document.querySelectorAll('.drag-handle').forEach(h=>{
+    const nh=h.cloneNode(true);h.parentNode.replaceChild(nh,h);
+    nh.addEventListener('mousedown',onDragStart);
+    nh.addEventListener('touchstart',onTouchStart,{passive:false});
+  });
+}
+function onDragStart(e){dragId=e.currentTarget.dataset.drag;dragSrc=tasks.find(t=>t.id===dragId)?.quad;startVis(e.clientX,e.clientY);document.addEventListener('mousemove',onMM);document.addEventListener('mouseup',onMU);e.preventDefault();}
+function onMM(e){if(!dragId)return;moveG(e.clientX,e.clientY);hlQ(e.clientX,e.clientY);}
+function onMU(e){if(!dragId){cleanup();return;}const tq=qAt(e.clientX,e.clientY);if(tq&&tq!==dragSrc)moveTo(dragId,tq);cleanup();}
+function onTouchStart(e){const h=e.currentTarget;tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;
+  touchTimer=setTimeout(()=>{touchDrag=true;dragId=h.dataset.drag;dragSrc=tasks.find(t=>t.id===dragId)?.quad;startVis(e.touches[0].clientX,e.touches[0].clientY);if(navigator.vibrate)navigator.vibrate(30);},320);
+  h.addEventListener('touchmove',onTM,{passive:false});h.addEventListener('touchend',onTE);h.addEventListener('touchcancel',cleanup);}
+function onTM(e){if(!touchDrag){if(Math.hypot(e.touches[0].clientX-tx0,e.touches[0].clientY-ty0)>10){clearTimeout(touchTimer);touchTimer=null;}return;}e.preventDefault();moveG(e.touches[0].clientX,e.touches[0].clientY);hlQ(e.touches[0].clientX,e.touches[0].clientY);}
+function onTE(e){if(!touchDrag){clearTimeout(touchTimer);cleanup();return;}const tc=e.changedTouches[0],tq=qAt(tc.clientX,tc.clientY);if(tq&&tq!==dragSrc)moveTo(dragId,tq);cleanup();}
+function startVis(x,y){const t=tasks.find(t=>t.id===dragId);if(!t)return;ghost.textContent=t.text;ghost.style.display='block';moveG(x,y);document.querySelector(`.task[data-id="${dragId}"]`)?.classList.add('dragging');}
+function moveG(x,y){ghost.style.left=(x+18)+'px';ghost.style.top=(y-18)+'px';}
+function qAt(x,y){let f=null;document.querySelectorAll('.quadrant').forEach(q=>{const r=q.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)f=q.dataset.quad;});return f;}
+function hlQ(x,y){const ov=qAt(x,y);if(ov!==curDrop){document.querySelectorAll('.quadrant').forEach(q=>q.classList.remove('drag-over'));if(ov&&ov!==dragSrc)document.querySelector(`.quadrant[data-quad="${ov}"]`)?.classList.add('drag-over');curDrop=ov;}}
+function moveTo(id,q){const t=tasks.find(t=>t.id===id);if(!t)return;t.quad=q;t.updated=Date.now();save();render();}
+function cleanup(){clearTimeout(touchTimer);touchDrag=false;dragId=null;dragSrc=null;curDrop=null;ghost.style.display='none';document.querySelectorAll('.task.dragging').forEach(el=>el.classList.remove('dragging'));document.querySelectorAll('.quadrant.drag-over').forEach(el=>el.classList.remove('drag-over'));document.removeEventListener('mousemove',onMM);document.removeEventListener('mouseup',onMU);}
+
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
