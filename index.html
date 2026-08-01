@@ -88,12 +88,10 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 .task.overdue:not(.done){border-color:rgba(192,57,43,0.35)}
 .task.done{opacity:0.55}
 .task.dragging{opacity:0.25;border-style:dashed}
-.drag-handle{display:flex;align-items:center;justify-content:center;min-width:16px;min-height:30px;cursor:grab;color:var(--text3);flex-shrink:0;touch-action:none;padding:0}
-.drag-handle:active{cursor:grabbing}
 .chk{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-width:17px}
 .task.done .chk{background:var(--done);border-color:var(--done)}
 .chk svg{display:none}.task.done .chk svg{display:block}
-.task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 0;overflow:hidden}
+.task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 0;overflow:hidden;cursor:pointer}
 .task-text{font-size:11.5px;line-height:1.3;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
 .task.done .task-text{text-decoration:line-through;color:var(--text3)}
 .task-meta{display:flex;align-items:center;gap:3px;margin-top:0px;overflow:hidden}
@@ -133,6 +131,10 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 .list-task-btn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:none;background:none;color:var(--text3);cursor:pointer;opacity:0.4;flex-shrink:0}
 .list-task-btn:active{background:var(--bg3);opacity:1}
 
+
+/* ── Drag insertion indicator (red line) ── */
+.insert-line{height:2px;background:#e0392b;border-radius:1px;margin:2px 2px;box-shadow:0 0 4px rgba(224,57,43,0.5);pointer-events:none}
+
 /* ── Ghost ── */
 #drag-ghost{position:fixed;pointer-events:none;z-index:999;opacity:0.9;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 20px rgba(0,0,0,0.2);display:none}
 
@@ -162,12 +164,12 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 .exp-close{margin-left:auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;border:none;background:var(--bg2);color:var(--text2);cursor:pointer}
 .exp-close:active{opacity:0.6}
 .exp-body{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
-.exp-task{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border);background:var(--bg2)}
+.exp-task{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border);background:var(--bg2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .exp-task.done{opacity:0.55}.exp-task.overdue:not(.done){border-color:rgba(192,57,43,0.35)}
 .exp-task .chk{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-width:20px}
 .exp-task.done .chk{background:var(--done);border-color:var(--done)}
 .exp-task .chk svg{display:none}.exp-task.done .chk svg{display:block}
-.exp-task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.exp-task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer}
 .exp-task .task-text{font-size:14px;line-height:1.45;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
 .exp-task.done .task-text{text-decoration:line-through;color:var(--text3)}
 .exp-task-meta{display:flex;flex-wrap:wrap;gap:4px}
@@ -187,7 +189,7 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 .detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center}
 .detail-overlay.open{display:flex}
 @media(min-width:600px){.detail-overlay{align-items:center;padding:16px}}
-.detail-panel{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.detail-panel{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 @media(min-width:600px){.detail-panel{border-radius:var(--radius);max-height:85vh}}
 .detail-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0;flex-shrink:0}
 .detail-header{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--border);flex-shrink:0}
@@ -219,11 +221,16 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 .field input[type="date"]{color-scheme:light dark}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--text2)}
 /* tag input area */
-.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);min-height:44px;align-items:center;cursor:text}
-.tag-input-wrap:focus-within{border-color:var(--text2)}
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:0;align-items:center;min-height:0}
+.tag-input-wrap:not(:empty){padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);margin-bottom:8px;min-height:38px}
 .tag-pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 10px;border-radius:16px;background:var(--bg3);color:var(--text);white-space:nowrap}
 .tag-pill-del{background:none;border:none;color:var(--text2);font-size:16px;line-height:1;cursor:pointer;padding:0 1px;display:flex;align-items:center}
-.tag-text-input{border:none;background:none;outline:none;font-size:15px;color:var(--text);min-width:80px;flex:1;padding:2px 0}
+.tag-add-row{display:flex;gap:8px;align-items:center}
+.tag-dropdown-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);color:var(--text2);cursor:pointer}
+.tag-dropdown-btn:active{background:var(--bg3)}
+.tag-dropdown-btn.open{color:var(--text);background:var(--bg3)}
+.tag-text-input-standalone{flex:1;min-width:0;padding:12px 13px;font-size:15px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);color:var(--text);outline:none;box-sizing:border-box}
+.tag-text-input-standalone:focus{border-color:var(--text2)}
 .sheet-actions{display:flex;gap:10px;margin-top:16px}
 .btn-cancel{flex:1;padding:14px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:16px;cursor:pointer;color:var(--text2);min-height:50px}
 .btn-cancel:active{opacity:0.7}
@@ -232,25 +239,25 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 
 
 /* ── Subtask mini-matrix (inside detail panel) ── */
-.sub-matrix{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sub-quad{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:8px;min-height:70px;display:flex;flex-direction:column;gap:5px}
+.sub-matrix{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;min-width:0}
+.sub-quad{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:7px;min-height:70px;display:flex;flex-direction:column;gap:5px;min-width:0;overflow:hidden;box-sizing:border-box}
 .sub-quad.drag-over{background:var(--bg3)}
 .sub-quad-head{display:flex;align-items:center;gap:4px}
 .sub-quad-head .q-badge{font-size:9.5px;padding:2px 7px}
 .sub-quad-count{font-size:9px;color:var(--text3);margin-left:auto}
 .sub-list{display:flex;flex-direction:column;gap:4px;min-height:20px}
-.sub-item{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:7px;border:0.5px solid var(--border);background:var(--bg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sub-item{display:flex;align-items:center;gap:4px;padding:5px 5px;border-radius:7px;border:0.5px solid var(--border);background:var(--bg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
 .sub-item.done{opacity:0.55}
 .sub-item.dragging{opacity:0.3;border-style:dashed}
 .sub-chk{width:14px;height:14px;border-radius:3px;border:1.3px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;min-width:14px}
 .sub-item.done .sub-chk{background:var(--done);border-color:var(--done)}
 .sub-chk svg{display:none}.sub-item.done .sub-chk svg{display:block}
-.sub-text{flex:1;font-size:10.5px;line-height:1.35;color:var(--text);word-break:break-word}
+.sub-text{flex:1;font-size:10px;line-height:1.3;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sub-item.done .sub-text{text-decoration:line-through;color:var(--text3)}
 .sub-del{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;border:none;background:none;color:var(--text3);cursor:pointer;flex-shrink:0;opacity:0.5}
 .sub-del:active{background:var(--bg3);opacity:1}
 .sub-add-row{display:flex;gap:5px;margin-top:2px}
-.sub-add-input{flex:1;padding:6px 8px;font-size:11px;border:0.5px solid var(--border2);border-radius:7px;background:var(--bg);color:var(--text);outline:none;min-width:0}
+.sub-add-input{flex:1;padding:6px 6px;font-size:11px;border:0.5px solid var(--border2);border-radius:7px;background:var(--bg);color:var(--text);outline:none;min-width:0;box-sizing:border-box;width:0}
 .sub-add-btn{width:26px;height:26px;flex-shrink:0;border-radius:7px;border:none;background:var(--text);color:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .sub-add-btn:active{opacity:0.7}
 
@@ -299,6 +306,12 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
 <div class="install-banner hidden" id="install-banner">
   <span class="install-banner-text">📱 ホーム画面に追加してアプリとして使えます：Safariの共有ボタン（□↑）→「ホーム画面に追加」</span>
   <button class="install-banner-close" onclick="dismissInstall()">×</button>
+</div>
+
+<div class="install-banner hidden" id="notif-banner" style="background:var(--q3b)">
+  <span class="install-banner-text" style="color:var(--q3c)">🔔 期限切れタスクの通知を受け取りますか？</span>
+  <button class="install-banner-close" onclick="enableNotifications()" style="color:var(--q3c);font-size:12px;width:auto;padding:4px 10px;font-weight:600;opacity:1">オンにする</button>
+  <button class="install-banner-close" onclick="dismissNotifBanner()" style="color:var(--q3c)">×</button>
 </div>
 
 
@@ -374,7 +387,7 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
       <button class="detail-close" onclick="closeDetailDirect()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 1l11 11M12 1L1 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
     <div class="detail-body" id="detail-body"></div>
-    <div style="padding:0 16px 14px" id="detail-subtasks-wrap">
+    <div style="padding:0 16px 14px;box-sizing:border-box;overflow:hidden" id="detail-subtasks-wrap">
       <label style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.3px;display:block;margin-bottom:8px">サブタスク（4象限）</label>
       <div class="sub-matrix" id="sub-matrix"></div>
     </div>
@@ -415,11 +428,14 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-0.6px}
     </div>
     <div class="field">
       <label>ジャンルタグ（任意）</label>
-      <div class="tag-input-wrap" id="tag-wrap" onclick="document.getElementById('tag-text').focus();showTagDropdown()">
-        <input type="text" id="tag-text" class="tag-text-input" placeholder="タグを入力またはEnter" list="tag-suggestions" autocomplete="off" autocorrect="off" onfocus="showTagDropdown()"/>
-        <datalist id="tag-suggestions"></datalist>
+      <div class="tag-input-wrap" id="tag-wrap"></div>
+      <div class="tag-add-row">
+        <button type="button" class="tag-dropdown-btn" id="tag-dropdown-btn" onclick="toggleTagDropdown()" aria-label="過去のタグ一覧">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input type="text" id="tag-text" class="tag-text-input-standalone" placeholder="新しいタグを入力してEnter" autocomplete="off" autocorrect="off"/>
       </div>
-      <div id="tag-dropdown" style="display:none;margin-top:6px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);max-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+      <div id="tag-dropdown" style="display:none;margin-top:6px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);max-height:160px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
     </div>
     <div class="sheet-actions">
       <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
@@ -486,17 +502,58 @@ self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>
     document.getElementById('ati').href=c.toDataURL('image/png');
   }catch(e){}
   load();
-  requestNotifPermission();
   setTimeout(checkOverdueNotify, 1500);
   setInterval(checkOverdueNotify,60000);
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   const safari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|chrome/i.test(navigator.userAgent);
-  if(ios&&safari&&!window.navigator.standalone&&!localStorage.getItem('emft_install_ok')){
+  const standalone=window.navigator.standalone;
+  if(ios&&safari&&!standalone&&!localStorage.getItem('emft_install_ok')){
     document.getElementById('install-banner').classList.remove('hidden');
   }
+  // Show notification permission banner if needed (must request via user gesture, especially on iOS)
+  updateNotifBanner();
 })();
 
+function updateNotifBanner(){
+  const banner=document.getElementById('notif-banner');
+  if(!banner) return;
+  if(!('Notification' in window)){ banner.classList.add('hidden'); return; }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=window.navigator.standalone;
+  if(Notification.permission==='granted' || Notification.permission==='denied'){
+    banner.classList.add('hidden');
+    return;
+  }
+  // iOS requires standalone (home screen) mode for notifications to work at all
+  if(ios && !standalone){
+    banner.classList.add('hidden'); // can't request yet; will show after they add to home screen & reopen
+    return;
+  }
+  if(!localStorage.getItem('emft_notif_banner_dismissed')){
+    banner.classList.remove('hidden');
+  }
+}
+
+function enableNotifications(){
+  if(!('Notification' in window)) return;
+  Notification.requestPermission().then(perm=>{
+    document.getElementById('notif-banner').classList.add('hidden');
+    if(perm==='granted'){
+      showToast('通知をオンにしました');
+      setTimeout(checkOverdueNotify, 300);
+    } else {
+      showToast('通知が許可されませんでした');
+    }
+  });
+}
+function dismissNotifBanner(){
+  document.getElementById('notif-banner').classList.add('hidden');
+  localStorage.setItem('emft_notif_banner_dismissed','1');
+}
+
 function dismissInstall(){document.getElementById('install-banner').classList.add('hidden');localStorage.setItem('emft_install_ok','1');}
+
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') updateNotifBanner(); });
 
 // ── Tab ──
 function switchTab(t){
@@ -552,13 +609,10 @@ function taskHTML(t,exp=false){
   const subBadge=subCount?`<span class="tag-chip" style="background:var(--q4b);color:var(--q4c)">📋${subDone}/${subCount}</span>`:'';
   const tags=t.tags&&t.tags.length?t.tags.map(g=>`<span class="tag-chip">${esc(g)}</span>`).join(''):'';
   return`<div class="${cls}${t.done?' done':''}${ov?' overdue':''}" data-id="${t.id}" data-drag="${t.id}" ${exp?'data-exp-drag="1"':''}>
-    ${!exp?`<div class="drag-handle" data-drag-h="${t.id}"><svg width="10" height="14" viewBox="0 0 10 14" fill="none"><circle cx="3" cy="2.5" r="1.2" fill="currentColor"/><circle cx="7" cy="2.5" r="1.2" fill="currentColor"/><circle cx="3" cy="7" r="1.2" fill="currentColor"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/><circle cx="3" cy="11.5" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></svg></div>`:''}
     <div class="chk" id="chk-${t.id}" onclick="${toggleFn}('${t.id}')"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 3L8.5 1.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    ${exp?`<div class="exp-task-body"><span class="task-text">${esc(t.text)}</span><div class="exp-task-meta">${dl?`<span class="task-due ${dc}">${dl}</span>`:''}${tags}${subBadge}</div></div>`
-         :`<div class="task-body" onclick="openDetail('${t.id}')" style="cursor:pointer"><span class="task-text">${esc(t.text)}</span><div class="task-meta">${dl?`<span class="task-due ${dc}">${dl}</span>`:''}${tags}${subBadge}</div></div>`}
-    <div class="task-actions">
-      <button class="task-btn" onclick="askDelete('${t.id}')" aria-label="削除"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 3.5h9M6 3.5v-1h2v1M5.5 3.5v7M8.5 3.5v7M3.5 3.5l.5 8h6l.5-8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
+    ${exp?`<div class="exp-task-body" onclick="openDetail('${t.id}')"><span class="task-text">${esc(t.text)}</span><div class="exp-task-meta">${dl?`<span class="task-due ${dc}">${dl}</span>`:''}${tags}${subBadge}</div></div>`
+         :`<div class="task-body" onclick="openDetail('${t.id}')"><span class="task-text">${esc(t.text)}</span><div class="task-meta">${dl?`<span class="task-due ${dc}">${dl}</span>`:''}${tags}${subBadge}</div></div>`}
+    <button class="task-btn" onclick="askDelete('${t.id}')" aria-label="削除"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 3.5h9M6 3.5v-1h2v1M5.5 3.5v7M8.5 3.5v7M3.5 3.5l.5 8h6l.5-8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>`;
 }
 
@@ -703,56 +757,67 @@ function deleteSubtask(sid){
   renderSubMatrix(t);
 }
 
-// ── Subtask drag & drop (move between sub-quads + reorder) ──
-let subDragId=null, subDragSrcQ=null, subCurDrop=null, subInsertBefore=null, subTouchTimer=null, subTouchDrag=false, subTx0=0, subTy0=0;
+// ── Subtask Drag & Drop (unified long-press anywhere + red insertion line) ──
+let subDragId=null, subDragSrcQ=null, subCurDrop=null, subInsertBefore=null;
+let subPressTimer=null, subIsDragging=false, subStartX=0, subStartY=0, subMoved=false;
+
 function initSubDrag(){
   document.querySelectorAll('[data-sub-drag]').forEach(el=>{
     const nel=el.cloneNode(true); el.parentNode.replaceChild(nel, el);
   });
   document.querySelectorAll('[data-sub-drag]').forEach(el=>{
-    el.addEventListener('mousedown', onSubMouseDown);
-    el.addEventListener('touchstart', onSubTouchStart, {passive:false});
+    el.addEventListener('mousedown', onSubPressStart);
+    el.addEventListener('touchstart', onSubPressStart, {passive:false});
   });
 }
-function onSubMouseDown(e){
-  if(e.target.closest('.sub-chk')||e.target.closest('.sub-del')) return;
-  subDragId=e.currentTarget.dataset.subDrag;
+function isSubInteractive(target){
+  return target.closest('.sub-chk') || target.closest('.sub-del');
+}
+function onSubPressStart(e){
+  if(isSubInteractive(e.target)) return;
+  const el = e.currentTarget;
+  const pt = getPoint(e);
+  subStartX=pt.x; subStartY=pt.y; subMoved=false;
+  clearTimeout(subPressTimer);
+  subPressTimer=setTimeout(()=>{
+    if(subMoved) return;
+    subBeginDrag(el);
+  }, LONG_PRESS_MS);
+
+  const moveHandler=(ev)=>{
+    const p=getPoint(ev);
+    if(!subIsDragging){
+      if(Math.hypot(p.x-subStartX,p.y-subStartY)>MOVE_CANCEL_PX){ subMoved=true; clearTimeout(subPressTimer); }
+      return;
+    }
+    if(ev.cancelable) ev.preventDefault();
+    hlSubQ(p.x,p.y); hlSubInsertLine(p.x,p.y);
+  };
+  const upHandler=(ev)=>{
+    clearTimeout(subPressTimer);
+    document.removeEventListener('mousemove',moveHandler);
+    document.removeEventListener('mouseup',upHandler);
+    document.removeEventListener('touchmove',moveHandler);
+    document.removeEventListener('touchend',upHandler);
+    document.removeEventListener('touchcancel',upHandler);
+    if(subIsDragging){
+      const p = ev.changedTouches ? {x:ev.changedTouches[0].clientX,y:ev.changedTouches[0].clientY} : {x:ev.clientX,y:ev.clientY};
+      subEndDrag(p.x,p.y);
+    }
+  };
+  document.addEventListener('mousemove',moveHandler);
+  document.addEventListener('mouseup',upHandler);
+  document.addEventListener('touchmove',moveHandler,{passive:false});
+  document.addEventListener('touchend',upHandler);
+  document.addEventListener('touchcancel',upHandler);
+}
+function subBeginDrag(el){
+  subIsDragging=true;
+  subDragId=el.dataset.subDrag;
   const t=tasks.find(t=>t.id===currentDetailId);
   subDragSrcQ=(t.subtasks||[]).find(s=>s.id===subDragId)?.quad;
-  e.currentTarget.classList.add('dragging');
-  document.addEventListener('mousemove', onSubMM);
-  document.addEventListener('mouseup', onSubMU);
-  e.preventDefault();
-}
-function onSubMM(e){ if(!subDragId) return; hlSubQ(e.clientX,e.clientY); hlSubInsert(e.clientX,e.clientY); }
-function onSubMU(e){ if(!subDragId){ subCleanup(); return; } finishSubDrop(e.clientX,e.clientY); subCleanup(); }
-function onSubTouchStart(e){
-  if(e.target.closest('.sub-chk')||e.target.closest('.sub-del')) return;
-  const el=e.currentTarget;
-  subTx0=e.touches[0].clientX; subTy0=e.touches[0].clientY;
-  subTouchTimer=setTimeout(()=>{
-    subTouchDrag=true;
-    subDragId=el.dataset.subDrag;
-    const t=tasks.find(t=>t.id===currentDetailId);
-    subDragSrcQ=(t.subtasks||[]).find(s=>s.id===subDragId)?.quad;
-    el.classList.add('dragging');
-    if(navigator.vibrate) navigator.vibrate(30);
-  },380);
-  el.addEventListener('touchmove', onSubTM, {passive:false});
-  el.addEventListener('touchend', onSubTE);
-  el.addEventListener('touchcancel', subCleanup);
-}
-function onSubTM(e){
-  if(!subTouchDrag){ if(Math.hypot(e.touches[0].clientX-subTx0,e.touches[0].clientY-subTy0)>10){ clearTimeout(subTouchTimer); subTouchTimer=null; } return; }
-  e.preventDefault();
-  hlSubQ(e.touches[0].clientX,e.touches[0].clientY);
-  hlSubInsert(e.touches[0].clientX,e.touches[0].clientY);
-}
-function onSubTE(e){
-  if(!subTouchDrag){ clearTimeout(subTouchTimer); subCleanup(); return; }
-  const tc=e.changedTouches[0];
-  finishSubDrop(tc.clientX, tc.clientY);
-  subCleanup();
+  el.classList.add('dragging');
+  if(navigator.vibrate) navigator.vibrate(30);
 }
 function subQAt(x,y){
   let f=null;
@@ -767,43 +832,62 @@ function hlSubQ(x,y){
     subCurDrop=ov;
   }
 }
-function hlSubInsert(x,y){
+function hlSubInsertLine(x,y){
+  clearSubInsertLines();
   const q=subQAt(x,y); if(!q){ subInsertBefore=null; return; }
   const list=document.getElementById('sub-list-'+q);
   if(!list){ subInsertBefore=null; return; }
   const items=[...list.querySelectorAll('[data-sub-id]')].filter(el=>el.dataset.subId!==subDragId);
-  let before=null;
+  let before=null, targetEl=null;
   for(const el of items){
     const r=el.getBoundingClientRect();
     const mid=r.top+r.height/2;
-    if(y<mid){ before=el.dataset.subId; break; }
+    if(y<mid){ before=el.dataset.subId; targetEl=el; break; }
   }
   subInsertBefore=before;
+  const line=document.createElement('div');
+  line.className='insert-line';
+  line.id='active-sub-insert-line';
+  if(targetEl){
+    targetEl.parentNode.insertBefore(line, targetEl);
+  } else if(items.length){
+    const lastEl=items[items.length-1];
+    lastEl.parentNode.insertBefore(line, lastEl.nextSibling);
+  } else {
+    list.appendChild(line);
+  }
 }
-function finishSubDrop(x,y){
-  const tq=subQAt(x,y); if(!tq) return;
-  const t=tasks.find(t=>t.id===currentDetailId); if(!t) return;
-  const s=(t.subtasks||[]).find(s=>s.id===subDragId); if(!s) return;
-  s.quad=tq;
-  // reorder within target sub-quad
-  const siblings=t.subtasks.filter(x=>x.quad===tq && x.id!==s.id);
-  const ord=n=>n.order!==undefined?n.order:0;
-  let list=siblings.sort((a,b)=>ord(a)-ord(b));
-  let insertIdx=list.length;
-  if(subInsertBefore){ const idx=list.findIndex(x=>x.id===subInsertBefore); if(idx>=0) insertIdx=idx; }
-  list.splice(insertIdx,0,s);
-  list.forEach((x,i)=>{ x.order=i; });
-  t.updated=Date.now();
-  save(); render(); renderList();
-  renderSubMatrix(t);
+function clearSubInsertLines(){
+  document.querySelectorAll('.insert-line').forEach(el=>{ if(el.id==='active-sub-insert-line') el.remove(); });
 }
-function subCleanup(){
-  clearTimeout(subTouchTimer); subTouchDrag=false; subDragId=null; subDragSrcQ=null; subCurDrop=null; subInsertBefore=null;
+function subEndDrag(x,y){
+  if(!subIsDragging){ subResetState(); return; }
+  const tq=subQAt(x,y);
+  const t=tasks.find(t=>t.id===currentDetailId);
+  const s=t ? (t.subtasks||[]).find(s=>s.id===subDragId) : null;
+  if(tq && t && s){
+    s.quad=tq;
+    const siblings=t.subtasks.filter(x=>x.quad===tq && x.id!==s.id);
+    const ord=n=>n.order!==undefined?n.order:0;
+    let list=siblings.sort((a,b)=>ord(a)-ord(b));
+    let insertIdx=list.length;
+    if(subInsertBefore){ const idx=list.findIndex(x=>x.id===subInsertBefore); if(idx>=0) insertIdx=idx; }
+    list.splice(insertIdx,0,s);
+    list.forEach((x,i)=>{ x.order=i; });
+    t.updated=Date.now();
+    save(); render(); renderList();
+    renderSubMatrix(t);
+  }
+  subResetState();
+}
+function subResetState(){
+  clearTimeout(subPressTimer);
+  subIsDragging=false; subDragId=null; subDragSrcQ=null; subCurDrop=null; subInsertBefore=null; subMoved=false;
+  clearSubInsertLines();
   document.querySelectorAll('.sub-item.dragging').forEach(el=>el.classList.remove('dragging'));
   document.querySelectorAll('.sub-quad.drag-over').forEach(el=>el.classList.remove('drag-over'));
-  document.removeEventListener('mousemove', onSubMM);
-  document.removeEventListener('mouseup', onSubMU);
 }
+
 function closeDetailBg(e){if(e.target===document.getElementById('detail-overlay'))closeDetailDirect();}
 function closeDetailDirect(){document.getElementById('detail-overlay').classList.remove('open');}
 
@@ -856,39 +940,54 @@ function hideToast(){document.getElementById('toast').classList.remove('show');}
 // ── Tag input ──
 function renderTagPills(){
   const wrap=document.getElementById('tag-wrap');
-  const input=document.getElementById('tag-text');
-  wrap.querySelectorAll('.tag-pill').forEach(el=>el.remove());
+  wrap.innerHTML='';
   editTags.forEach((g,i)=>{
     const pill=document.createElement('span');pill.className='tag-pill';
     pill.innerHTML=`${esc(g)}<button class="tag-pill-del" onclick="removeTag(${i})">×</button>`;
-    wrap.insertBefore(pill,input);
+    wrap.appendChild(pill);
   });
-  // Update datalist with all known tags
-  const allTags=[...new Set(tasks.flatMap(t=>t.tags||[]))].filter(g=>!editTags.includes(g));
-  const dl=document.getElementById('tag-suggestions');
-  dl.innerHTML=allTags.map(g=>`<option value="${esc(g)}">`).join('');
-  renderTagDropdownList(allTags);
+}
+function removeTag(i){editTags.splice(i,1);renderTagPills();}
+function addTagFromInput(){
+  const input=document.getElementById('tag-text');
+  const val=input.value.trim();
+  if(val&&!editTags.includes(val)){editTags.push(val);renderTagPills();}
+  input.value='';
+}
+function toggleTagDropdown(){
+  const dd=document.getElementById('tag-dropdown');
+  const btn=document.getElementById('tag-dropdown-btn');
+  if(dd.style.display==='block'){
+    dd.style.display='none'; btn.classList.remove('open');
+  } else {
+    const allTags=[...new Set(tasks.flatMap(t=>t.tags||[]))].filter(g=>!editTags.includes(g));
+    renderTagDropdownList(allTags);
+    dd.style.display = allTags.length ? 'block' : 'block'; // show even if empty, with message
+    btn.classList.add('open');
+  }
 }
 function renderTagDropdownList(allTags){
   const dd=document.getElementById('tag-dropdown');
-  if(!allTags || !allTags.length){ dd.innerHTML=''; dd.style.display='none'; return; }
-  dd.innerHTML=allTags.map(g=>`<div onclick="selectTagFromDropdown('${esc(g).replace(/'/g,"\\'")}')" style="padding:9px 12px;font-size:13px;color:var(--text);cursor:pointer;border-bottom:0.5px solid var(--border)">${esc(g)}</div>`).join('');
-}
-function showTagDropdown(){
-  const dd=document.getElementById('tag-dropdown');
-  const allTags=[...new Set(tasks.flatMap(t=>t.tags||[]))].filter(g=>!editTags.includes(g));
-  if(allTags.length){ renderTagDropdownList(allTags); dd.style.display='block'; }
+  if(!allTags || !allTags.length){
+    dd.innerHTML='<div style="padding:12px;font-size:12px;color:var(--text3);text-align:center">まだタグの履歴がありません</div>';
+    return;
+  }
+  dd.innerHTML=allTags.map(g=>`<div onclick="selectTagFromDropdown('${esc(g).replace(/'/g,"\\'")}')" style="padding:10px 12px;font-size:13px;color:var(--text);cursor:pointer;border-bottom:0.5px solid var(--border)">${esc(g)}</div>`).join('');
 }
 function selectTagFromDropdown(g){
   if(!editTags.includes(g)) editTags.push(g);
-  document.getElementById('tag-text').value='';
   renderTagPills();
   document.getElementById('tag-dropdown').style.display='none';
+  document.getElementById('tag-dropdown-btn').classList.remove('open');
 }
 document.addEventListener('click', e=>{
   const dd=document.getElementById('tag-dropdown');
+  const btn=document.getElementById('tag-dropdown-btn');
   const wrap=document.getElementById('tag-wrap');
-  if(dd && wrap && !wrap.contains(e.target) && !dd.contains(e.target)) dd.style.display='none';
+  if(dd && dd.style.display==='block' && !dd.contains(e.target) && e.target!==btn && !btn.contains(e.target)){
+    dd.style.display='none';
+    btn.classList.remove('open');
+  }
 });
 function removeTag(i){editTags.splice(i,1);renderTagPills();}
 function addTagFromInput(){
@@ -987,85 +1086,100 @@ function updateClearBtn(){
   if(btn) btn.style.display=tasks.some(t=>t.done)?'flex':'none';
 }
 
-// ── Drag & Drop (long-press whole card; reorder + quad move) ──
-let dragId=null,dragSrc=null,curDrop=null,touchTimer=null,touchDrag=false,tx0=0,ty0=0,insertBeforeId=null,dragIsExp=false;
+// ── Unified Drag & Drop System (main matrix + expanded panel) ──
+// Long-press ANYWHERE on a task card (text included) starts drag; shows red insertion line.
+let dragId=null, dragSrc=null, curDrop=null, insertBeforeId=null, dragIsExp=false;
+let pressTimer=null, isDragging=false, startX=0, startY=0, dragMoved=false;
 const ghost=document.getElementById('drag-ghost');
+const LONG_PRESS_MS=380;
+const MOVE_CANCEL_PX=10;
 
 function initDrag(){
-  // Both the small handle icon AND the whole card support long-press drag (matrix + expanded panel)
   document.querySelectorAll('.task[data-drag], .exp-task[data-drag]').forEach(card=>{
     const nc=card.cloneNode(true); card.parentNode.replaceChild(nc,card);
   });
   document.querySelectorAll('.task[data-drag], .exp-task[data-drag]').forEach(card=>{
-    card.addEventListener('mousedown', onCardMouseDown);
-    card.addEventListener('touchstart', onCardTouchStart, {passive:false});
+    card.addEventListener('mousedown', onPressStart);
+    card.addEventListener('touchstart', onPressStart, {passive:false});
   });
 }
 
-function onCardMouseDown(e){
-  // ignore clicks on interactive elements
-  if(e.target.closest('.chk')||e.target.closest('.task-btn')||e.target.closest('.task-body')||e.target.closest('.exp-task-body')) return;
-  dragId=e.currentTarget.dataset.drag;
-  dragIsExp=e.currentTarget.hasAttribute('data-exp-drag');
-  dragSrc=tasks.find(t=>t.id===dragId)?.quad;
-  startVis(e.clientX,e.clientY);
-  document.addEventListener('mousemove',onMM);
-  document.addEventListener('mouseup',onMU);
-  e.preventDefault();
-}
-function onMM(e){ if(!dragId) return; moveG(e.clientX,e.clientY); hlQ(e.clientX,e.clientY); hlInsert(e.clientX,e.clientY); }
-function onMU(e){
-  if(!dragId){ cleanup(); return; }
-  finishDrop(e.clientX, e.clientY);
-  cleanup();
+function isInteractive(target){
+  return target.closest('.chk') || target.closest('.task-btn');
 }
 
-function onCardTouchStart(e){
-  if(e.target.closest('.chk')||e.target.closest('.task-btn')||e.target.closest('.task-body')||e.target.closest('.exp-task-body')) return;
+function getPoint(e){
+  if(e.touches && e.touches.length) return {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  return {x:e.clientX, y:e.clientY};
+}
+
+function onPressStart(e){
+  if(isInteractive(e.target)) return;
   const card = e.currentTarget;
-  tx0=e.touches[0].clientX; ty0=e.touches[0].clientY;
-  touchTimer=setTimeout(()=>{
-    touchDrag=true;
-    dragId=card.dataset.drag;
-    dragIsExp=card.hasAttribute('data-exp-drag');
-    dragSrc=tasks.find(t=>t.id===dragId)?.quad;
-    startVis(e.touches[0].clientX,e.touches[0].clientY);
-    if(navigator.vibrate) navigator.vibrate(35);
-  },420); // long-press threshold
-  card.addEventListener('touchmove',onCardTouchMove,{passive:false});
-  card.addEventListener('touchend',onCardTouchEnd);
-  card.addEventListener('touchcancel',cleanup);
-}
-function onCardTouchMove(e){
-  if(!touchDrag){
-    if(Math.hypot(e.touches[0].clientX-tx0,e.touches[0].clientY-ty0)>10){ clearTimeout(touchTimer); touchTimer=null; }
-    return; // allow normal scroll if not yet dragging
-  }
-  e.preventDefault(); // block text selection / scroll once dragging
-  moveG(e.touches[0].clientX,e.touches[0].clientY);
-  hlQ(e.touches[0].clientX,e.touches[0].clientY);
-  hlInsert(e.touches[0].clientX,e.touches[0].clientY);
-}
-function onCardTouchEnd(e){
-  if(!touchDrag){ clearTimeout(touchTimer); cleanup(); return; }
-  const tc=e.changedTouches[0];
-  finishDrop(tc.clientX, tc.clientY);
-  cleanup();
+  const pt = getPoint(e);
+  startX=pt.x; startY=pt.y; dragMoved=false;
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(()=>{
+    if(dragMoved) return; // moved too much before threshold, cancel (treat as scroll)
+    beginDrag(card, pt.x, pt.y);
+  }, LONG_PRESS_MS);
+
+  const moveHandler = (ev)=>{
+    const p = getPoint(ev);
+    if(!isDragging){
+      if(Math.hypot(p.x-startX, p.y-startY) > MOVE_CANCEL_PX){
+        dragMoved=true;
+        clearTimeout(pressTimer);
+      }
+      return; // allow normal scroll/text-select until drag actually begins
+    }
+    if(ev.cancelable) ev.preventDefault();
+    updateDrag(p.x, p.y);
+  };
+  const upHandler = (ev)=>{
+    clearTimeout(pressTimer);
+    document.removeEventListener('mousemove', moveHandler);
+    document.removeEventListener('mouseup', upHandler);
+    document.removeEventListener('touchmove', moveHandler);
+    document.removeEventListener('touchend', upHandler);
+    document.removeEventListener('touchcancel', upHandler);
+    if(isDragging){
+      const p = ev.changedTouches ? {x:ev.changedTouches[0].clientX,y:ev.changedTouches[0].clientY} : {x:ev.clientX,y:ev.clientY};
+      endDrag(p.x, p.y);
+    }
+  };
+  document.addEventListener('mousemove', moveHandler);
+  document.addEventListener('mouseup', upHandler);
+  document.addEventListener('touchmove', moveHandler, {passive:false});
+  document.addEventListener('touchend', upHandler);
+  document.addEventListener('touchcancel', upHandler);
 }
 
-function startVis(x,y){
-  const t=tasks.find(t=>t.id===dragId); if(!t) return;
-  ghost.textContent=t.text; ghost.style.display='block'; moveG(x,y);
-  document.querySelector(`.task[data-id="${dragId}"]`)?.classList.add('dragging');
+function beginDrag(card, x, y){
+  isDragging=true;
+  dragId=card.dataset.drag;
+  dragIsExp=card.hasAttribute('data-exp-drag');
+  dragSrc=tasks.find(t=>t.id===dragId)?.quad;
+  const t=tasks.find(t=>t.id===dragId);
+  if(t){ ghost.textContent=t.text; ghost.style.display='block'; moveGhost(x,y); }
+  card.classList.add('dragging');
+  if(navigator.vibrate) navigator.vibrate(35);
 }
-function moveG(x,y){ ghost.style.left=(x+18)+'px'; ghost.style.top=(y-18)+'px'; }
+
+function updateDrag(x,y){
+  moveGhost(x,y);
+  if(!dragIsExp) hlQuadrant(x,y);
+  hlInsertLine(x,y);
+}
+
+function moveGhost(x,y){ ghost.style.left=(x+18)+'px'; ghost.style.top=(y-18)+'px'; }
+
 function qAt(x,y){
   let f=null;
   document.querySelectorAll('.quadrant').forEach(q=>{ const r=q.getBoundingClientRect(); if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom) f=q.dataset.quad; });
   return f;
 }
-function hlQ(x,y){
-  if(dragIsExp) return; // expanded panel = single quad, no quad switching
+function hlQuadrant(x,y){
   const ov=qAt(x,y);
   if(ov!==curDrop){
     document.querySelectorAll('.quadrant').forEach(q=>q.classList.remove('drag-over'));
@@ -1073,48 +1187,74 @@ function hlQ(x,y){
     curDrop=ov;
   }
 }
-// find nearest task under pointer within target quadrant/expanded-list, to know insertion point for reorder
-function hlInsert(x,y){
+
+// Show a thin red insertion line between tasks at the drop position
+function hlInsertLine(x,y){
+  clearInsertLines();
+  let listEl;
   if(dragIsExp){
-    const list=document.getElementById('exp-body');
-    if(!list){ insertBeforeId=null; return; }
-    const cards=[...list.querySelectorAll('.exp-task[data-id]')].filter(c=>c.dataset.id!==dragId);
-    let before=null;
-    for(const c of cards){
-      const r=c.getBoundingClientRect();
-      const mid=r.top+r.height/2;
-      if(y<mid){ before=c.dataset.id; break; }
-    }
-    insertBeforeId=before;
-    return;
+    listEl = document.getElementById('exp-body');
+  } else {
+    const q = qAt(x,y);
+    if(!q){ insertBeforeId=null; return; }
+    listEl = document.getElementById('list-'+q);
   }
-  const q=qAt(x,y); if(!q) { insertBeforeId=null; return; }
-  const list=document.getElementById('list-'+q);
-  const cards=[...list.querySelectorAll('.task[data-id]')].filter(c=>c.dataset.id!==dragId);
-  let before=null;
+  if(!listEl){ insertBeforeId=null; return; }
+  const selector = dragIsExp ? '.exp-task[data-id]' : '.task[data-id]';
+  const cards=[...listEl.querySelectorAll(selector)].filter(c=>c.dataset.id!==dragId);
+  let before=null, targetCard=null, insertAfterLast=false;
   for(const c of cards){
     const r=c.getBoundingClientRect();
     const mid=r.top+r.height/2;
-    if(y<mid){ before=c.dataset.id; break; }
+    if(y<mid){ before=c.dataset.id; targetCard=c; break; }
   }
   insertBeforeId=before;
-}
-function finishDrop(x,y){
-  const t=tasks.find(t=>t.id===dragId); if(!t) return;
-  if(dragIsExp){
-    // Reorder only within the same quad (expanded panel context)
-    reorderWithinQuad(t.quad, dragId, insertBeforeId);
-    t.updated=Date.now();
-    save(); render();
-    return;
+  const line=document.createElement('div');
+  line.className='insert-line';
+  line.id='active-insert-line';
+  if(targetCard){
+    targetCard.parentNode.insertBefore(line, targetCard);
+  } else if(cards.length){
+    // insert at end
+    const lastCard=cards[cards.length-1];
+    lastCard.parentNode.insertBefore(line, lastCard.nextSibling);
+  } else {
+    listEl.appendChild(line);
   }
-  const tq=qAt(x,y);
-  if(!tq) return;
-  t.quad=tq; t.updated=Date.now();
-  // Reorder within target quad based on insertBeforeId
-  reorderWithinQuad(tq, dragId, insertBeforeId);
-  save(); render();
 }
+function clearInsertLines(){
+  document.querySelectorAll('.insert-line').forEach(el=>el.remove());
+}
+
+function endDrag(x,y){
+  if(!isDragging){ resetDragState(); return; }
+  const t=tasks.find(t=>t.id===dragId);
+  if(t){
+    if(dragIsExp){
+      reorderWithinQuad(t.quad, dragId, insertBeforeId);
+    } else {
+      const tq=qAt(x,y);
+      if(tq){
+        t.quad=tq;
+        reorderWithinQuad(tq, dragId, insertBeforeId);
+      }
+    }
+    t.updated=Date.now();
+    save();
+    render();
+  }
+  resetDragState();
+}
+
+function resetDragState(){
+  clearTimeout(pressTimer);
+  isDragging=false; dragId=null; dragSrc=null; curDrop=null; insertBeforeId=null; dragIsExp=false; dragMoved=false;
+  ghost.style.display='none';
+  clearInsertLines();
+  document.querySelectorAll('.task.dragging, .exp-task.dragging').forEach(el=>el.classList.remove('dragging'));
+  document.querySelectorAll('.quadrant.drag-over').forEach(el=>el.classList.remove('drag-over'));
+}
+
 // Reassign 'order' for all tasks in a quad, placing draggedId before beforeId (or at end if null)
 function reorderWithinQuad(q, draggedId, beforeId){
   const qt = tasks.filter(t=>t.quad===q && !t.done);
@@ -1129,14 +1269,6 @@ function reorderWithinQuad(q, draggedId, beforeId){
   }
   list.splice(insertIdx, 0, draggedTask);
   list.forEach((t,i)=>{ t.order = i; });
-}
-function cleanup(){
-  clearTimeout(touchTimer); touchDrag=false; dragId=null; dragSrc=null; curDrop=null; insertBeforeId=null; dragIsExp=false;
-  ghost.style.display='none';
-  document.querySelectorAll('.task.dragging').forEach(el=>el.classList.remove('dragging'));
-  document.querySelectorAll('.quadrant.drag-over').forEach(el=>el.classList.remove('drag-over'));
-  document.removeEventListener('mousemove',onMM);
-  document.removeEventListener('mouseup',onMU);
 }
 
 document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
